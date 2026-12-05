@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PradipasPorto
 
-## Getting Started
+Personal portfolio of Pradipa Yogananda, built with Next.js 16, React 19 and Tailwind CSS 4.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's where
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+| --- | --- |
+| `app/page.tsx` | Home: hero, about, projects and contact sections (`components/home/`) |
+| `app/projects/page.tsx` | Every public GitHub repo, with language filters and search (`components/projects/RepoExplorer.tsx`) |
+| `components/SharedLayout.tsx` | WebGL pixel background, cursor trail, nav bar and footer |
+| `components/NavBar.tsx` | Glass nav with a stretchy spring highlight that follows the section you're reading |
+| `components/FanCards.tsx` | Fan Cards: the three latest repos fan out on hover |
+| `components/ParallaxTicket.tsx` | Parallax Ticket: the contact pass that tilts in 3D and flips to a QR code |
+| `lib/spring.ts` | Small spring engine shared by the animated components (one rAF loop) |
+| `lib/github.ts` | Fetches public repos from GitHub, cached for an hour |
+| `lib/content.ts` | Hand-written content: profile links, highlighted projects, education |
 
-## Learn More
+## GitHub data
 
-To learn more about Next.js, take a look at the following resources:
+Repos come from the public GitHub API and are cached for an hour (ISR), which stays far below the
+60 requests/hour unauthenticated limit. To raise the limit, set `GITHUB_TOKEN` (a token with no scopes is enough)
+in `.env.local` or in your Vercel project settings.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Motion
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Fan Cards and Parallax Ticket are React rebuilds of Motion Studies components and keep their spring values
+(stiffness and damping) exactly. With "reduce motion" turned on in the OS, springs settle without overshoot,
+autoplay and idle floating stop, and the background stays still.

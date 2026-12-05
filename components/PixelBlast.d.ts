@@ -1,28 +1,22 @@
-import { CSSProperties, FC, ReactNode } from 'react';
+import { CSSProperties, FC } from 'react';
 
 interface PixelBlastProps {
-  variant?: string;
+  variant?: 'square' | 'circle' | 'triangle' | 'diamond';
   pixelSize?: number;
   color?: string;
   className?: string;
   style?: CSSProperties;
-  antialias?: boolean;
   patternScale?: number;
   patternDensity?: number;
-  liquid?: boolean;
-  liquidStrength?: number;
-  liquidRadius?: number;
   pixelSizeJitter?: number;
   enableRipples?: boolean;
   rippleIntensityScale?: number;
   rippleThickness?: number;
   rippleSpeed?: number;
-  liquidWobbleSpeed?: number;
-  autoPauseOffscreen?: boolean;
+  /** 0 draws one still frame. */
   speed?: number;
   transparent?: boolean;
   edgeFade?: number;
-  noiseAmount?: number;
 }
 
 declare const PixelBlast: FC<PixelBlastProps>;

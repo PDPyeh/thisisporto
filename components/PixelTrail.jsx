@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { shaderMaterial, useTrailTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -62,12 +62,24 @@ const DotMaterial = shaderMaterial(
   `
 );
 
+// Sample the trail texture as hard pixels, clamped at the edges.
+function applyPixelSampling(texture) {
+  texture.minFilter = THREE.NearestFilter;
+  texture.magFilter = THREE.NearestFilter;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.needsUpdate = true;
+}
+
 function Scene({ gridSize, trailSize, maxAge, interpolate, easingFunction, pixelColor }) {
   const size = useThree(s => s.size);
   const viewport = useThree(s => s.viewport);
 
-  const dotMaterial = useMemo(() => new DotMaterial(), []);
-  dotMaterial.uniforms.pixelColor.value = new THREE.Color(pixelColor);
+  const dotMaterial = useMemo(() => {
+    const m = new DotMaterial();
+    m.uniforms.pixelColor.value = new THREE.Color(pixelColor);
+    return m;
+  }, [pixelColor]);
 
   const [trail, onMove] = useTrailTexture({
     size: 512,
@@ -77,17 +89,26 @@ function Scene({ gridSize, trailSize, maxAge, interpolate, easingFunction, pixel
     ease: easingFunction || (x => x)
   });
 
-  if (trail) {
-    trail.minFilter = THREE.NearestFilter;
-    trail.magFilter = THREE.NearestFilter;
-    trail.wrapS = THREE.ClampToEdgeWrapping;
-    trail.wrapT = THREE.ClampToEdgeWrapping;
-  }
+  useEffect(() => {
+    if (trail) applyPixelSampling(trail);
+  }, [trail]);
+
+  // Render on demand: keep drawing only while the trail is still fading out.
+  const invalidate = useThree(s => s.invalidate);
+  const lastMoveRef = useRef(0);
+  const handleMove = e => {
+    lastMoveRef.current = performance.now();
+    onMove(e);
+    invalidate();
+  };
+  useFrame(() => {
+    if (performance.now() - lastMoveRef.current < maxAge + 100) invalidate();
+  });
 
   const scale = Math.max(viewport.width, viewport.height) / 2;
 
   return (
-    <mesh scale={[scale, scale, 1]} onPointerMove={onMove}>
+    <mesh scale={[scale, scale, 1]} onPointerMove={handleMove}>
       <planeGeometry args={[2, 2]} />
       <primitive
         object={dotMaterial}
@@ -119,6 +140,12 @@ export default function PixelTrail({
     <>
       {gooeyFilter && <GooeyFilter id={gooeyFilter.id} strength={gooeyFilter.strength} />}
       <Canvas
+        // Read pointer moves from the whole page, not the canvas: the canvas never blocks clicks
+        // and the trail follows the cursor over the content too.
+        eventSource={typeof document !== 'undefined' ? document.body : undefined}
+        eventPrefix="client"
+        frameloop="demand"
+        dpr={1}
         {...canvasProps}
         gl={glProps}
         className={`pixel-canvas ${className}`}

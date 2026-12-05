@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import './LogoLoop.css';
 
-const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };
+// MAX_COPIES stops a runaway if the container ever grows with its own content.
+const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, MAX_COPIES: 8, COPY_HEADROOM: 2 };
 
 const toCssLength = value => (typeof value === 'number' ? `${value}px` : (value ?? undefined));
 
@@ -23,7 +24,9 @@ const useResizeObserver = (callback, elements, dependencies) => {
     return () => {
       observers.forEach(observer => observer?.disconnect());
     };
-  }, [callback, elements, dependencies]);
+    // `elements` holds stable refs; spreading `dependencies` keeps the effect from re-running on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callback, ...dependencies]);
 };
 
 const useImageLoader = (seqRef, onLoad, dependencies) => {
@@ -53,7 +56,8 @@ const useImageLoader = (seqRef, onLoad, dependencies) => {
         img.removeEventListener('error', handleImageLoad);
       });
     };
-  }, [onLoad, seqRef, dependencies]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onLoad, seqRef, ...dependencies]);
 };
 
 const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical) => {
@@ -65,6 +69,8 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    // Nothing moves with reduced motion (the CSS also pins the track).
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const seqSize = isVertical ? seqHeight : seqWidth;
 
@@ -103,9 +109,20 @@ const useAnimationLoop = (trackRef, targetVelocity, seqWidth, seqHeight, isHover
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
+    // Only animate while the row is on screen.
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && rafRef.current === null) {
+        lastTimestampRef.current = null;
+        rafRef.current = requestAnimationFrame(animate);
+      } else if (!entry.isIntersecting && rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    });
+    io.observe(track.parentElement ?? track);
 
     return () => {
+      io.disconnect();
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -176,15 +193,16 @@ export const LogoLoop = memo(
             containerRef.current.style.height = `${targetHeight}px`;
         }
         if (sequenceHeight > 0) {
-          setSeqHeight(Math.ceil(sequenceHeight));
+          // ignore sub-pixel jitter, which otherwise makes this measure-and-set loop forever
+          setSeqHeight(prev => (Math.abs(prev - sequenceHeight) > 1 ? Math.ceil(sequenceHeight) : prev));
           const viewport = containerRef.current?.clientHeight ?? parentHeight ?? sequenceHeight;
           const copiesNeeded = Math.ceil(viewport / sequenceHeight) + ANIMATION_CONFIG.COPY_HEADROOM;
-          setCopyCount(Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded));
+          setCopyCount(Math.min(ANIMATION_CONFIG.MAX_COPIES, Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded)));
         }
       } else if (sequenceWidth > 0) {
-        setSeqWidth(Math.ceil(sequenceWidth));
+        setSeqWidth(prev => (Math.abs(prev - sequenceWidth) > 1 ? Math.ceil(sequenceWidth) : prev));
         const copiesNeeded = Math.ceil(containerWidth / sequenceWidth) + ANIMATION_CONFIG.COPY_HEADROOM;
-        setCopyCount(Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded));
+        setCopyCount(Math.min(ANIMATION_CONFIG.MAX_COPIES, Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded)));
       }
     }, [isVertical]);
 
