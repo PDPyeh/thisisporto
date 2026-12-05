@@ -1,51 +1,38 @@
-import React from "react"
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { Press_Start_2P } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import './globals.css'
-import SharedLayout from '@/components/SharedLayout'
+import React from 'react';
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono, Press_Start_2P } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import './globals.css';
+import SharedLayout from '@/components/SharedLayout';
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
-const _pressStart2P = Press_Start_2P({ weight: '400', subsets: ["latin"] });
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
+const pressStart = Press_Start_2P({ weight: '400', subsets: ['latin'], variable: '--font-press-start' });
 
 export const metadata: Metadata = {
-  title: 'PradipasPorto',
-  description: 'Created with my Mine Mind Brain love oh my god',
-  generator: 'Next.js',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+  title: {
+    default: 'PradipasPorto · Pradipa Yogananda',
+    template: '%s · PradipasPorto',
   },
-}
+  description:
+    'Pradipa Yogananda is a software engineer and Information Technology student in Yogyakarta, building web and Android apps.',
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${_pressStart2P.className} font-mono antialiased`}>
-        <SharedLayout>
-          {children}
-        </SharedLayout>
+    <html
+      lang="en"
+      className={`${geist.variable} ${geistMono.variable} ${pressStart.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body>
+        <SharedLayout>{children}</SharedLayout>
         <Analytics />
       </body>
     </html>
-  )
+  );
 }

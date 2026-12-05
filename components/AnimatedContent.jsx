@@ -1,22 +1,27 @@
+'use client';
+
 import { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Scroll reveal. Defaults follow a critically damped feel: things that simply appear
+// slide a short way and settle without overshoot. With reduced motion it only fades.
 const AnimatedContent = ({
   children,
   container,
-  distance = 100,
+  distance = 32,
   direction = 'vertical',
   reverse = false,
-  duration = 0.8,
-  ease = 'power3.out',
+  duration = 0.9,
+  ease = 'expo.out',
   initialOpacity = 0,
   animateOpacity = true,
   scale = 1,
-  threshold = 0.1,
+  threshold = 0.12,
   delay = 0,
+  once = true,
   disappearAfter = 0,
   disappearDuration = 0.5,
   disappearEase = 'power3.in',
@@ -26,24 +31,31 @@ const AnimatedContent = ({
   ...props
 }) => {
   const ref = useRef(null);
+  // Callbacks live in refs so a new inline function on each render does not rebuild the ScrollTrigger.
+  const onCompleteRef = useRef(onComplete);
+  const onDisappearRef = useRef(onDisappearanceComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+    onDisappearRef.current = onDisappearanceComplete;
+  });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    let scrollerTarget = container || document.getElementById('snap-main-container') || null;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (typeof scrollerTarget === 'string') {
-      scrollerTarget = document.querySelector(scrollerTarget);
-    }
+    let scrollerTarget = container || null;
+    if (typeof scrollerTarget === 'string') scrollerTarget = document.querySelector(scrollerTarget);
 
     const axis = direction === 'horizontal' ? 'x' : 'y';
-    const offset = reverse ? -distance : distance;
+    const offset = reduce ? 0 : reverse ? -distance : distance;
+    const startScale = reduce ? 1 : scale;
     const startPct = (1 - threshold) * 100;
 
     gsap.set(el, {
       [axis]: offset,
-      scale,
+      scale: startScale,
       opacity: animateOpacity ? initialOpacity : 1,
       visibility: 'visible'
     });
@@ -52,16 +64,15 @@ const AnimatedContent = ({
       paused: true,
       delay,
       onComplete: () => {
-        if (onComplete) onComplete();
+        onCompleteRef.current?.();
         if (disappearAfter > 0) {
           gsap.to(el, {
-            [axis]: reverse ? distance : -distance,
-            scale: 0.8,
+            [axis]: reduce ? 0 : reverse ? distance : -distance,
             opacity: animateOpacity ? initialOpacity : 0,
             delay: disappearAfter,
             duration: disappearDuration,
             ease: disappearEase,
-            onComplete: () => onDisappearanceComplete?.()
+            onComplete: () => onDisappearRef.current?.()
           });
         }
       }
@@ -71,31 +82,23 @@ const AnimatedContent = ({
       [axis]: 0,
       scale: 1,
       opacity: 1,
-      duration,
-      ease
+      duration: reduce ? 0.3 : duration,
+      ease: reduce ? 'none' : ease
     });
 
     const st = ScrollTrigger.create({
       trigger: el,
       scroller: scrollerTarget,
       start: `top ${startPct}%`,
-      once: false,
-      onEnter: () => tl.restart(),
-      onLeaveBack: () => {
-        gsap.set(el, {
-          [axis]: offset,
-          scale,
-          opacity: animateOpacity ? initialOpacity : 1
-        });
-      }
+      once,
+      onEnter: () => tl.play(),
+      onLeaveBack: once
+        ? undefined
+        : () => {
+            tl.pause(0);
+            gsap.set(el, { [axis]: offset, scale: startScale, opacity: animateOpacity ? initialOpacity : 1 });
+          }
     });
-
-    const rect = el.getBoundingClientRect();
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-    if (rect.top < viewportHeight * (startPct / 100)) {
-      tl.play();
-    }
-    ScrollTrigger.refresh();
 
     return () => {
       st.kill();
@@ -113,11 +116,10 @@ const AnimatedContent = ({
     scale,
     threshold,
     delay,
+    once,
     disappearAfter,
     disappearDuration,
-    disappearEase,
-    onComplete,
-    onDisappearanceComplete
+    disappearEase
   ]);
 
   return (

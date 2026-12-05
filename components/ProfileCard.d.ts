@@ -7,19 +7,15 @@ interface ProfileCardProps {
   innerGradient?: string;
   behindGlowEnabled?: boolean;
   behindGlowColor?: string;
-  behindGlowSize?: number;
+  behindGlowSize?: string;
   className?: string;
   enableTilt?: boolean;
   enableMobileTilt?: boolean;
   mobileTiltSensitivity?: number;
-  miniAvatarUrl?: string;
   name?: string;
   title?: string;
-  handle?: string;
-  status?: string;
-  contactText?: string;
-  showUserInfo?: boolean;
-  onContactClick?: () => void;
+  /** Load the avatar eagerly, for a card shown above the fold. */
+  priority?: boolean;
 }
 
 declare const ProfileCard: FC<ProfileCardProps>;

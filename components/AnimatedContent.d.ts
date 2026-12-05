@@ -1,10 +1,10 @@
-import { FC, ReactNode } from 'react';
+import { FC, HTMLAttributes, ReactNode } from 'react';
 
-interface AnimatedContentProps {
+interface AnimatedContentProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   children: ReactNode;
   container?: string | HTMLElement | null;
   distance?: number;
-  direction?: string;
+  direction?: 'vertical' | 'horizontal';
   reverse?: boolean;
   duration?: number;
   ease?: string;
@@ -13,6 +13,8 @@ interface AnimatedContentProps {
   scale?: number;
   threshold?: number;
   delay?: number;
+  /** Play once (default) or replay every time the element scrolls back into view. */
+  once?: boolean;
   disappearAfter?: number;
   disappearDuration?: number;
   disappearEase?: string;

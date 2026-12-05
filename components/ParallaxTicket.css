@@ -1,0 +1,183 @@
+/* Parallax Ticket: layered card that tilts with depth and flips to its back.
+   Sizes and structure from Motion Studies; colours, fonts and corners from this portfolio. */
+.pt-stage {
+  position: relative;
+  width: 264px;
+  height: 356px;
+  perspective: 900px;
+  flex: none;
+}
+.pt-ticket {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.pt-ticket:focus-visible .pt-side {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 40px 70px -30px rgb(0 0 0 / 0.9);
+}
+.pt-side {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  background: #1f2937;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1px var(--line),
+    0 40px 70px -30px rgb(0 0 0 / 0.9);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pt-back {
+  transform: rotateY(180deg);
+}
+.pt-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Art: the pixel field of the site background, lit from the top. */
+.pt-bg {
+  inset: -20px;
+  background-color: #27187e;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    radial-gradient(80% 60% at 70% 20%, rgb(59 130 246 / 0.85), transparent 70%),
+    radial-gradient(70% 60% at 10% 90%, rgb(139 92 246 / 0.8), transparent 70%),
+    linear-gradient(180deg, #1e3a8a, #27187e);
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+.pt-sun {
+  inset: auto;
+  top: 40px;
+  right: 34px;
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 24px rgb(250 204 21 / 0.55));
+}
+.pt-sun svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pt-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.55));
+}
+.pt-text {
+  padding: 22px;
+}
+.pt-chip {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  padding: 7px 10px;
+}
+.pt-title {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-pixel);
+  font-size: 19px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+.pt-meta {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.78);
+}
+.pt-meta b {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.pt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--g, 0);
+  background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.22), transparent 60%);
+  mix-blend-mode: screen;
+}
+
+.pt-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+.pt-qr {
+  width: 168px;
+  height: 168px;
+  border-radius: 18px;
+  background: #fff;
+  padding: 12px;
+}
+.pt-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pt-details {
+  display: flex;
+  gap: 22px;
+  text-align: center;
+}
+.pt-details div {
+  font-size: 11px;
+  color: var(--muted);
+}
+.pt-details b {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--foreground);
+  margin-top: 8px;
+}
+.pt-hint {
+  font-size: 12px;
+  color: #6b7280;
+}
